@@ -35,7 +35,7 @@ describe("SubscriptionManager", () => {
       const onMatch = vi.fn();
       mgr.subscribe(connection, new Set(["sensor.a"]), onMatch);
       await Promise.resolve();
-      const cb = connection.subscribeEvents.mock.calls[0][0];
+      const cb = connection.subscribeEvents.mock.calls[0]![0];
       cb({ data: { entity_id: "sensor.a" } });
       expect(onMatch).toHaveBeenCalledTimes(1);
     });
@@ -46,7 +46,7 @@ describe("SubscriptionManager", () => {
       const onMatch = vi.fn();
       mgr.subscribe(connection, new Set(["sensor.a"]), onMatch);
       await Promise.resolve();
-      const cb = connection.subscribeEvents.mock.calls[0][0];
+      const cb = connection.subscribeEvents.mock.calls[0]![0];
       cb({ data: { entity_id: "sensor.b" } });
       expect(onMatch).not.toHaveBeenCalled();
     });
@@ -57,7 +57,7 @@ describe("SubscriptionManager", () => {
       const onMatch = vi.fn();
       mgr.subscribe(connection, null, onMatch);
       await Promise.resolve();
-      const cb = connection.subscribeEvents.mock.calls[0][0];
+      const cb = connection.subscribeEvents.mock.calls[0]![0];
       cb({ data: { entity_id: "sensor.a" } });
       expect(onMatch).not.toHaveBeenCalled();
     });
@@ -112,7 +112,7 @@ describe("SubscriptionManager", () => {
       const onMatch = vi.fn();
       mgr.subscribe(connection, new Set(["sensor.a"]), onMatch);
       await Promise.resolve();
-      const staleCallback = connection.subscribeEvents.mock.calls[0][0];
+      const staleCallback = connection.subscribeEvents.mock.calls[0]![0];
       mgr.clear();
       staleCallback({ data: { entity_id: "sensor.a" } });
       expect(onMatch).not.toHaveBeenCalled();

@@ -156,7 +156,6 @@ class YahooFinanceBoardCard extends HTMLElement {
       render(view.template, this._root);
 
       if (this._config.debug) {
-        // biome-ignore lint/style/noNonNullAssertion: Lit just rendered #yf-debug above
         this._root.querySelector("#yf-debug")!.innerHTML = this._debug.tableHtml();
       }
     } catch (e) {

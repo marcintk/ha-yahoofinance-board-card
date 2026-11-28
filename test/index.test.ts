@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../src/index.js";
+import type { CardConfig } from "../src/types.js";
 
 const makeHass = (states = {}) => ({ states });
 const makeState = (attrs = {}) => ({ attributes: attrs });
@@ -20,6 +21,15 @@ const baseConfig = {
   sorted: [{ symbol: "aapl", name: "Apple" }],
 };
 
+// biome-ignore lint/suspicious/noExplicitAny: card tests deliberately reach into private state.
+type TestCard = HTMLElement & Record<string, any>;
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "ha-yahoofinance-board-card": TestCard;
+  }
+}
+
 function makeCard() {
   return document.createElement("ha-yahoofinance-board-card");
 }
@@ -39,18 +49,20 @@ describe("YahooFinanceBoardCard", () => {
     it("adds entry to window.customCards", () => {
       const entry = window.customCards?.find((c) => c.type === "ha-yahoofinance-board-card");
       expect(entry).toBeDefined();
-      expect(entry.name).toBe("Yahoo Finance Board Card");
+      expect(entry!.name).toBe("Yahoo Finance Board Card");
     });
   });
 
   describe("getStubConfig", () => {
     it("returns a valid default config shape", () => {
-      const Cls = customElements.get("ha-yahoofinance-board-card");
+      const Cls = customElements.get("ha-yahoofinance-board-card") as unknown as {
+        getStubConfig(): CardConfig;
+      };
       const config = Cls.getStubConfig();
       expect(Array.isArray(config.pinned)).toBe(true);
-      expect(config.pinned.length).toBeGreaterThan(0);
+      expect(config.pinned!.length).toBeGreaterThan(0);
       expect(Array.isArray(config.sorted)).toBe(true);
-      expect(config.sorted.length).toBeGreaterThan(0);
+      expect(config.sorted!.length).toBeGreaterThan(0);
       expect(config.prefix).toBe("sensor.yahoofinance_");
     });
   });
@@ -167,13 +179,13 @@ describe("YahooFinanceBoardCard", () => {
       const card = makeCard();
       card._hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
       card.setConfig(baseConfig);
-      expect(card.shadowRoot.innerHTML).toContain("ha-card");
+      expect(card.shadowRoot!.innerHTML).toContain("ha-card");
     });
 
     it("does not render when hass is not yet set", () => {
       const card = makeCard();
       card.setConfig(baseConfig);
-      expect(card.shadowRoot.innerHTML).toBe("");
+      expect(card.shadowRoot!.innerHTML).toBe("");
     });
 
     it("resets _trackedIds to null before rebuild", () => {
@@ -201,14 +213,14 @@ describe("YahooFinanceBoardCard", () => {
       const card = makeCard();
       card.setConfig(baseConfig);
       card.hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
-      expect(card.shadowRoot.innerHTML).toContain("var(--primary-text-color)");
+      expect(card.shadowRoot!.innerHTML).toContain("var(--primary-text-color)");
     });
 
     it("applies user color override from config", () => {
       const card = makeCard();
       card.setConfig({ ...baseConfig, colors: { REGULAR: "rebeccapurple" } });
       card.hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
-      const html = card.shadowRoot.innerHTML;
+      const html = card.shadowRoot!.innerHTML;
       expect(html).toContain("rebeccapurple");
       // unspecified states keep their defaults
       expect(html).toContain("var(--secondary-text-color)");
@@ -219,7 +231,7 @@ describe("YahooFinanceBoardCard", () => {
       // ponytail: cast needed — runtime normalises to uppercase, type expects uppercase
       card.setConfig({ ...baseConfig, colors: { regular: "goldenrod" } as never });
       card.hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
-      expect(card.shadowRoot.innerHTML).toContain("goldenrod");
+      expect(card.shadowRoot!.innerHTML).toContain("goldenrod");
     });
   });
 
@@ -228,13 +240,13 @@ describe("YahooFinanceBoardCard", () => {
       const card = makeCard();
       card.setConfig(baseConfig);
       card.hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
-      expect(card.shadowRoot.innerHTML).toContain("ha-card");
+      expect(card.shadowRoot!.innerHTML).toContain("ha-card");
     });
 
     it("does not render when config is not set", () => {
       const card = makeCard();
       card.hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
-      expect(card.shadowRoot.innerHTML).toBe("");
+      expect(card.shadowRoot!.innerHTML).toBe("");
     });
 
     it("builds _trackedIds on first assignment", () => {
@@ -310,7 +322,7 @@ describe("YahooFinanceBoardCard", () => {
       card.hass = hass;
       await Promise.resolve();
       const renderSpy = vi.spyOn(card, "_render");
-      const cb = connection.subscribeEvents.mock.calls[0][0];
+      const cb = connection.subscribeEvents.mock.calls[0]![0];
       cb({ data: { entity_id: "sensor.yahoofinance_dji" } });
       expect(renderSpy).toHaveBeenCalledTimes(1);
     });
@@ -324,7 +336,7 @@ describe("YahooFinanceBoardCard", () => {
       card.hass = hass;
       await Promise.resolve();
       const trackSpy = vi.spyOn(card._debug, "track");
-      const cb = connection.subscribeEvents.mock.calls[0][0];
+      const cb = connection.subscribeEvents.mock.calls[0]![0];
       cb({ data: { entity_id: "sensor.yahoofinance_dji" } });
       expect(trackSpy).toHaveBeenCalledWith("events");
     });
@@ -528,7 +540,7 @@ describe("YahooFinanceBoardCard", () => {
       vi.advanceTimersByTime(1000);
       expect(renderSpy).not.toHaveBeenCalled();
       expect(tableSpy).toHaveBeenCalled();
-      expect(card.shadowRoot.querySelector("#yf-debug")).not.toBeNull();
+      expect(card.shadowRoot!.querySelector("#yf-debug")).not.toBeNull();
       card.disconnectedCallback();
     });
 
@@ -557,7 +569,7 @@ describe("YahooFinanceBoardCard", () => {
       card._hass = makeHass({});
       card.setConfig({ ...baseConfig, debug: true, pinned: [], sorted: [] });
       vi.advanceTimersByTime(1000);
-      expect(card.shadowRoot.querySelector("#yf-debug")).toBeNull();
+      expect(card.shadowRoot!.querySelector("#yf-debug")).toBeNull();
       card.disconnectedCallback();
     });
 
@@ -686,8 +698,8 @@ describe("YahooFinanceBoardCard", () => {
       card._hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
       card._trackedIds = new Set();
       card._render();
-      expect(card.shadowRoot.innerHTML).toContain("ha-card");
-      expect(card.shadowRoot.innerHTML).toContain("DOW JONES");
+      expect(card.shadowRoot!.innerHTML).toContain("ha-card");
+      expect(card.shadowRoot!.innerHTML).toContain("DOW JONES");
     });
 
     it("shows error when both pinned and sorted are empty", () => {
@@ -696,7 +708,7 @@ describe("YahooFinanceBoardCard", () => {
       card._hass = makeHass({});
       card._trackedIds = new Set();
       card._render();
-      expect(card.shadowRoot.innerHTML).toContain("error");
+      expect(card.shadowRoot!.innerHTML).toContain("error");
     });
 
     it("shows error when render throws internally", () => {
@@ -705,7 +717,7 @@ describe("YahooFinanceBoardCard", () => {
       card._hass = null;
       card._trackedIds = new Set();
       card._render();
-      expect(card.shadowRoot.innerHTML).toContain("error");
+      expect(card.shadowRoot!.innerHTML).toContain("error");
     });
 
     it("tracks rendered metric when debug:true", () => {
@@ -724,9 +736,9 @@ describe("YahooFinanceBoardCard", () => {
       card._hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
       card._trackedIds = new Set();
       card._render();
-      const first = card.shadowRoot.innerHTML;
+      const first = card.shadowRoot!.innerHTML;
       card._render();
-      expect(card.shadowRoot.innerHTML).toBe(first);
+      expect(card.shadowRoot!.innerHTML).toBe(first);
     });
   });
 
@@ -737,9 +749,9 @@ describe("YahooFinanceBoardCard", () => {
       card._hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
       card._trackedIds = new Set();
       card._render();
-      const overlay = card.shadowRoot.querySelector("#yf-debug");
+      const overlay = card.shadowRoot!.querySelector("#yf-debug");
       expect(overlay).not.toBeNull();
-      expect(overlay.innerHTML).toContain("events");
+      expect(overlay!.innerHTML).toContain("events");
     });
   });
 
@@ -747,15 +759,15 @@ describe("YahooFinanceBoardCard", () => {
     it("renders an error message in ha-card", () => {
       const card = makeCard();
       card._showError("Something went wrong");
-      expect(card.shadowRoot.innerHTML).toContain("ha-card");
-      expect(card.shadowRoot.innerHTML).toContain("Something went wrong");
+      expect(card.shadowRoot!.innerHTML).toContain("ha-card");
+      expect(card.shadowRoot!.innerHTML).toContain("Something went wrong");
     });
 
     it("escapes the error message", () => {
       const card = makeCard();
       card._showError("<script>evil</script>");
-      expect(card.shadowRoot.innerHTML).not.toContain("<script>");
-      expect(card.shadowRoot.innerHTML).toContain("&lt;script&gt;");
+      expect(card.shadowRoot!.innerHTML).not.toContain("<script>");
+      expect(card.shadowRoot!.innerHTML).toContain("&lt;script&gt;");
     });
   });
 });

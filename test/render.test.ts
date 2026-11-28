@@ -302,8 +302,8 @@ describe("stockSectionHtml (pinned, no sort)", () => {
     ]);
     const el = doc(stockSectionHtml(stocks, states, prefix, 0, rowMeta));
     const rows = el.querySelectorAll(".stock-row");
-    expect(rows[0].querySelector(".col-name")?.textContent).toContain("DOW JONES");
-    expect(rows[1].querySelector(".col-name")?.textContent).toContain("S&P 500");
+    expect(rows[0]!.querySelector(".col-name")?.textContent).toContain("DOW JONES");
+    expect(rows[1]!.querySelector(".col-name")?.textContent).toContain("S&P 500");
   });
 
   it("renders gracefully when entity is missing", () => {
@@ -349,8 +349,8 @@ describe("stockSectionHtml (sorted, sort=true)", () => {
     ]);
     const el = doc(stockSectionHtml(stocks, states, prefix, 0, rowMeta, true));
     const rows = el.querySelectorAll(".stock-row");
-    expect(rows[0].querySelector(".col-name")?.textContent).toContain("HighChange");
-    expect(rows[1].querySelector(".col-name")?.textContent).toContain("LowChange");
+    expect(rows[0]!.querySelector(".col-name")?.textContent).toContain("HighChange");
+    expect(rows[1]!.querySelector(".col-name")?.textContent).toContain("LowChange");
   });
 
   it("places stocks with missing entity after positive-change stocks", () => {
@@ -369,8 +369,8 @@ describe("stockSectionHtml (sorted, sort=true)", () => {
     ]);
     const el = doc(stockSectionHtml(stocks, states, prefix, 0, rowMeta, true));
     const rows = el.querySelectorAll(".stock-row");
-    expect(rows[0].querySelector(".col-name")?.textContent).toContain("Known");
-    expect(rows[1].querySelector(".col-name")?.textContent).toContain("Unknown");
+    expect(rows[0]!.querySelector(".col-name")?.textContent).toContain("Known");
+    expect(rows[1]!.querySelector(".col-name")?.textContent).toContain("Unknown");
   });
 
   it("sorts two missing stocks without error (both attrs null, ?? 0 for both sides)", () => {

@@ -8,8 +8,7 @@
     "module": "ESNext",
     "lib": ["ES2022", "DOM"],
     "noUncheckedIndexedAccess": true,
-    "types": ["node"],
-    "noEmit": true
+    "types": ["node"]
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "globals.d.ts"]
+  "include": ["src/**/*", "test/**/*", "globals.d.ts"]
 }
