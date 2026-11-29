@@ -161,7 +161,6 @@ class YahooFinanceBoardCard extends HTMLElement {
       }
     } catch (e) {
       this._showError((e as Error).message);
-      // biome-ignore lint/suspicious/noConsole: intentional render error logging
       console.error("ha-yahoofinance-board-card render error:", e);
     }
   }
