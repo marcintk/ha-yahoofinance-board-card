@@ -12,5 +12,9 @@ export default {
     banner: `/* ha-yahoofinance-board-card v${version} */`,
     intro: `const __CARD_VERSION__ = '${version}';`,
   },
-  plugins: [nodeResolve(), typescript(), ...(process.env.NODE_ENV === "production" ? [terser()] : [])],
+  plugins: [
+    nodeResolve(),
+    typescript(),
+    ...(process.env.NODE_ENV === "production" ? [terser()] : []),
+  ],
 };

@@ -138,18 +138,29 @@ async function main() {
 
   const palette = join(framesDir, "palette.png");
   execFileSync("ffmpeg", [
-    "-y", "-loglevel", "error",
-    "-framerate", String(FPS),
-    "-i", join(framesDir, "f%04d.png"),
-    "-vf", `scale=${OUT_WIDTH}:-2:flags=lanczos,palettegen=max_colors=128:stats_mode=diff`,
+    "-y",
+    "-loglevel",
+    "error",
+    "-framerate",
+    String(FPS),
+    "-i",
+    join(framesDir, "f%04d.png"),
+    "-vf",
+    `scale=${OUT_WIDTH}:-2:flags=lanczos,palettegen=max_colors=128:stats_mode=diff`,
     palette,
   ]);
   execFileSync("ffmpeg", [
-    "-y", "-loglevel", "error",
-    "-framerate", String(FPS),
-    "-i", join(framesDir, "f%04d.png"),
-    "-i", palette,
-    "-lavfi", `scale=${OUT_WIDTH}:-2:flags=lanczos[s];[s][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
+    "-y",
+    "-loglevel",
+    "error",
+    "-framerate",
+    String(FPS),
+    "-i",
+    join(framesDir, "f%04d.png"),
+    "-i",
+    palette,
+    "-lavfi",
+    `scale=${OUT_WIDTH}:-2:flags=lanczos[s];[s][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
     outPath,
   ]);
 

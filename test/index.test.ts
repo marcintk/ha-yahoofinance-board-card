@@ -561,6 +561,17 @@ describe("YahooFinanceBoardCard", () => {
       card.disconnectedCallback();
     });
 
+    it("renders without error when #yf-debug is missing after render", () => {
+      const card = makeCard();
+      card._hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
+      card.setConfig({ ...baseConfig, debug: true });
+      vi.spyOn(card._root, "querySelector").mockReturnValue(null);
+      const showErrorSpy = vi.spyOn(card, "_showError");
+      card._render();
+      expect(showErrorSpy).not.toHaveBeenCalled();
+      card.disconnectedCallback();
+    });
+
     it("does not start a debug timer when debug is not enabled", () => {
       const card = makeCard();
       card._hass = makeHass({ "sensor.yahoofinance_dji": makeState(baseAttrs) });
