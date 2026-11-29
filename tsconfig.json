@@ -11,5 +11,6 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "globals.d.ts"]
+  "include": ["src/**/*", "test/**/*", "globals.d.ts"],
+  "exclude": ["test"]
 }
