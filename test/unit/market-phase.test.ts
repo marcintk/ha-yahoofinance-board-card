@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveMarketPhase, rateColor } from "../src/market-phase.js";
+import { deriveMarketPhase, rateColor } from "../../src/market-phase.js";
 
 describe("deriveMarketPhase", () => {
   it("returns REGULAR phase with regularMarketPrice/ChangePercent as active values", () => {

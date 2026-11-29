@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RenderScheduler } from "../src/scheduler.js";
+import { RenderScheduler } from "../../src/scheduler.js";
 
 describe("RenderScheduler", () => {
   beforeEach(() => vi.useFakeTimers());

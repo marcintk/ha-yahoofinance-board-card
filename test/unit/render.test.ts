@@ -1,6 +1,11 @@
 import { render, type TemplateResult } from "lit";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_STATE_COLORS, headerHtml, stockRowHtml, stockSectionHtml } from "../src/render.js";
+import {
+  DEFAULT_STATE_COLORS,
+  headerHtml,
+  stockRowHtml,
+  stockSectionHtml,
+} from "../../src/render.js";
 
 function doc(template: TemplateResult): HTMLElement {
   const el = document.createElement("div");

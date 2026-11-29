@@ -1,6 +1,6 @@
 import { render } from "lit";
 import { describe, expect, it } from "vitest";
-import { dataText, formatPrice, formatRate } from "../src/format.js";
+import { dataText, formatPrice, formatRate } from "../../src/format.js";
 
 function renderDataText(attrs: Parameters<typeof dataText>[0], state: number): HTMLElement {
   const el = document.createElement("div");
