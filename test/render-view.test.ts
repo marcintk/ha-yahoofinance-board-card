@@ -2,7 +2,7 @@ import { render, type TemplateResult } from "lit";
 import { describe, expect, it } from "vitest";
 import { buildCardView } from "../src/render.js";
 import type { CardConfig, Hass } from "../src/types.js";
-import { snapHtml } from "./helpers.js";
+import { snapHtml } from "./toolkit.js";
 
 function doc(template: TemplateResult): string {
   const el = document.createElement("div");
