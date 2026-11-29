@@ -14,3 +14,6 @@ thresholds, so it can pass while CI fails.
 Git hooks (`.githooks/`): `pre-commit` refuses commits on `main` and lints staged code and markdown;
 `pre-push` runs `check` (lint and coverage). They only check; after a failure run `mise run fix` and
 `mise run format-md`, then re-stage.
+
+Mutation testing: `mise run mutate` runs Stryker over `src/` (slow; the weekly CI run uploads an
+HTML report). For one file: `npx stryker run --mutate src/<file>.ts`.
