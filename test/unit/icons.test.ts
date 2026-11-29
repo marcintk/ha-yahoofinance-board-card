@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectIcon, resolveIcon } from "../src/icons.js";
+import { detectIcon, resolveIcon } from "../../src/icons.js";
 
 describe("detectIcon", () => {
   it("returns ◆ for futures symbols ending _f", () => {

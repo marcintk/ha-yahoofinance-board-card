@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DebugMetrics } from "../src/debug.js";
+import { DebugMetrics } from "../../src/debug.js";
 
 describe("DebugMetrics", () => {
   beforeEach(() => vi.useFakeTimers());

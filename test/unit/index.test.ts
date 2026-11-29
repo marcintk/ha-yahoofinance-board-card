@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import "../src/index.js";
+import "../../src/index.js";
 
 const makeHass = (states = {}) => ({ states });
 const makeState = (attrs = {}) => ({ attributes: attrs });
