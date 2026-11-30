@@ -1,4 +1,3 @@
-/// <reference path="../globals.d.ts" />
 import { html, render } from "lit";
 import { DebugMetrics } from "./debug.js";
 import { resolveIcon } from "./icons.js";
