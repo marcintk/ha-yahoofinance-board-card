@@ -1,9 +1,10 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   define: { __CARD_VERSION__: '"test"' },
   test: {
     environment: "jsdom",
+    exclude: [...configDefaults.exclude, "target/**"],
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],

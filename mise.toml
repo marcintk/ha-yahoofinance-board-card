@@ -3,7 +3,8 @@ node = "26"
 
 [env]
 _.path = ["{{config_root}}/node_modules/.bin"]
-npm_config_cache = "{{config_root}}/.npm-cache"
+# The Claude Code sandbox does not let npm write ~/.npm.
+npm_config_cache = "{{config_root}}/target/npm-cache"
 
 [tasks.install]
 description = "install npm dependencies exactly as locked"
@@ -155,7 +156,7 @@ Object.assign(config, {
   jsonReporter: { fileName: out + "/mutation.json" },
   thresholds: { ...config.thresholds, break: null },
   ignorePatterns: config.ignorePatterns.concat(
-    "target", ".npm-cache", ".mcp.json", ".bash_profile", ".bashrc", ".gitconfig",
+    "target", ".mcp.json", ".bash_profile", ".bashrc", ".gitconfig",
     ".gitmodules", ".idea", ".profile", ".ripgreprc", ".vscode", ".zprofile", ".zshrc"
   ),
 });
