@@ -28,12 +28,12 @@ describe("test layout", () => {
 });
 
 describe("git hooks wiring", () => {
-  it("has an executable .githooks/pre-push that runs the check gate", () => {
+  it("has an executable .githooks/pre-push that runs the pre-push gate", () => {
     const hookPath = path.join(root, ".githooks", "pre-push");
     const stat = statSync(hookPath);
     expect(stat.mode & 0o111).toBeTruthy();
     const content = readFileSync(hookPath, "utf8");
-    expect(content).toContain("mise run check");
+    expect(content).toContain("mise run pre-push");
   });
 
   it("has an executable .githooks/pre-commit that runs lint and blocks main", () => {
