@@ -9,9 +9,9 @@
 coverage/
 dist/
 node_modules/
-.npm-cache/
 reports/
 .stryker-tmp/
+target/
 .vitest/
 
 # Editor and shell files that land in the working tree
