@@ -3,6 +3,7 @@ node = "26"
 
 [env]
 _.path = ["{{config_root}}/node_modules/.bin"]
+npm_config_cache = "{{config_root}}/.npm-cache"
 
 [tasks.install]
 description = "install npm dependencies exactly as locked"
@@ -104,6 +105,101 @@ run = "npm run demo:record"
 description = "install dependencies and enable the repo's git hooks"
 depends = ["install"]
 run = "git config core.hooksPath .githooks"
+
+[tasks.format]
+description = "format code and markdown in place"
+run = "npm run format"
+
+[tasks.format-check]
+description = "check code and markdown formatting"
+run = "npm run format:check"
+
+[tasks.lint-fix]
+description = "apply the linter's safe fixes in place"
+run = "npm run lint:fix"
+
+[tasks.pre-push]
+description = "what the pre-push hook runs"
+run = [{ task = "check" }]
+
+[tasks.clean]
+description = "delete build, coverage and mutation leftovers"
+run = "rm -rf .stryker-tmp .vitest coverage dist reports target"
+
+[tasks.coverage-file]
+description = "coverage from one test file, in its own reports directory"
+usage = 'arg "<file>" help="test file"'
+run = '''
+vitest run --dir test "$usage_file" --coverage --coverage.reporter=text \
+  --coverage.reportsDirectory="coverage/files/$usage_file" \
+  --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 \
+  --coverage.thresholds.functions=0 --coverage.thresholds.lines=0
+'''
+
+[tasks.mutate-file]
+description = "mutation testing of one source file, counts in $HF_MUTATION_OUTPUT/outcomes.json"
+usage = 'arg "<file>" help="source file"'
+run = '''
+set -e
+out="${HF_MUTATION_OUTPUT:-$PWD/reports/mutation-file/$usage_file}"
+mkdir -p "$out"
+rm -f "$out/mutation.json" "$out/outcomes.json"
+node -e '
+const fs = require("node:fs");
+const out = process.argv[1];
+const config = JSON.parse(fs.readFileSync("stryker.config.json", "utf8"));
+delete config.$schema;
+Object.assign(config, {
+  tempDir: out + "/tmp",
+  reporters: ["clear-text", "json"],
+  jsonReporter: { fileName: out + "/mutation.json" },
+  thresholds: { ...config.thresholds, break: null },
+  ignorePatterns: config.ignorePatterns.concat(
+    "target", ".npm-cache", ".mcp.json", ".bash_profile", ".bashrc", ".gitconfig",
+    ".gitmodules", ".idea", ".profile", ".ripgreprc", ".vscode", ".zprofile", ".zshrc"
+  ),
+});
+fs.writeFileSync(out + "/stryker.json", JSON.stringify(config));
+' "$out"
+stryker run "$out/stryker.json" --mutate "$usage_file"
+node -e '
+const fs = require("node:fs");
+const out = process.argv[1];
+const report = JSON.parse(fs.readFileSync(out + "/mutation.json", "utf8"));
+const mutants = Object.values(report.files).flatMap((file) => file.mutants);
+const count = (...statuses) => mutants.filter((m) => statuses.includes(m.status)).length;
+fs.writeFileSync(out + "/outcomes.json", JSON.stringify({
+  caught: count("Killed"),
+  missed: count("Survived", "NoCoverage"),
+  unviable: count("CompileError", "RuntimeError"),
+  timeout: count("Timeout"),
+}));
+' "$out"
+'''
+
+[tasks.deps-add]
+description = "add npm packages"
+usage = 'arg "<packages>" var=#true'
+run = "npm install $usage_packages"
+
+[tasks.deps-remove]
+description = "remove npm packages"
+usage = 'arg "<packages>" var=#true'
+run = "npm uninstall $usage_packages"
+
+[tasks.deps-install]
+description = "install npm dependencies exactly as locked"
+run = "npm ci"
+
+[tasks.deps-list]
+description = "list installed npm packages"
+usage = 'arg "[packages]" var=#true'
+run = "npm ls $usage_packages"
+
+[tasks.deps-info]
+description = "published versions of npm packages"
+usage = 'arg "<packages>" var=#true'
+run = 'for package in $usage_packages; do npm view "$package" versions; done'
 
 [tasks.quantify]
 description = "size/complexity numbers via the human-factor plugin (pass --line)"
