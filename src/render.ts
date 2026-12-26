@@ -4,8 +4,7 @@ import { deriveMarketPhase, rateColor } from "./market-phase.js";
 import type { CardConfig, Hass, StateColors, StockEntry, YahooFinanceAttributes } from "./types.js";
 
 export type CardView =
-  | { kind: "error"; message: string }
-  | { kind: "ok"; template: TemplateResult };
+  { kind: "error"; message: string } | { kind: "ok"; template: TemplateResult };
 
 export const CARD_STYLES = `
   :host { display: block; }
