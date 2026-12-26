@@ -711,12 +711,15 @@ describe("YahooFinanceBoardCard", () => {
     });
 
     it("shows error when render throws internally", () => {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
       const card = makeCard();
       card._config = baseConfig;
       card._hass = null;
       card._trackedIds = new Set();
       card._render();
       expect(card.shadowRoot.innerHTML).toContain("error");
+      expect(errorSpy).toHaveBeenCalled();
+      errorSpy.mockRestore();
     });
 
     it("tracks rendered metric when debug:true", () => {
